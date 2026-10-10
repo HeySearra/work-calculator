@@ -128,7 +128,7 @@ export function Assets() {
   // 年度存钱追踪
   const sv = S.saveTrack
   const svCalc = computeSaveTrack(sv.target, sv.baselineMD, sv.startNet, sv.snapshots, net, appToday())
-  const fmtMD = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`
+  const fmtMD = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
 
   return (
     <div>
