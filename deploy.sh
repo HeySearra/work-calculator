@@ -25,7 +25,7 @@ rsync -az --delete -e "ssh $SSH_OPTS -i $KEY" "$LOCAL/web/dist/" $HOST:$REMOTE/w
 
 # 3) 重启服务并自检
 echo "==> restart workcalc ..."
-ssh $SSH_OPTS -i $KEY $HOST "systemctl restart workcalc && sleep 1 && curl -s http://127.0.0.1/health"
+ssh $SSH_OPTS -i $KEY $HOST "systemctl restart workcalc && curl -sf --retry 5 --retry-delay 1 --retry-connrefused -m 10 http://127.0.0.1/health"
 
 echo
 echo "部署完成 -> http://47.109.31.77"

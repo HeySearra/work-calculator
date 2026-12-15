@@ -118,9 +118,10 @@ export function Assets() {
   const netChange = changeOf(net, 'v')
   const assetChange = changeOf(posTotal, 'a')
   const debtChange = changeOf(debtTotal, 'd')
-  const fmtChange = (change: number | null) => {
+  const fmtChange = (change: number | null, debtMode = false) => {
     if (change === null) return '暂无历史对比'
-    const arrow = change >= 0 ? '↑' : '↓'
+    // 负债用反向箭头：减少/持平显示 ↓（意为减少），只有真的增加才显示 ↑
+    const arrow = debtMode ? (change > 0 ? '↑' : '↓') : (change >= 0 ? '↑' : '↓')
     const sign = change >= 0 ? '+' : ''
     return `${arrow} 较上月 ${sign}${fmt(change)}`
   }
@@ -146,7 +147,7 @@ export function Assets() {
         <div className="asset-card">
           <div className="asset-lbl">总负债</div>
           <div className="asset-big tnum down">{fmt(debtTotal)}</div>
-          <div className="asset-change">{fmtChange(debtChange)}</div>
+          <div className="asset-change">{fmtChange(debtChange, true)}</div>
         </div>
       </div>
 

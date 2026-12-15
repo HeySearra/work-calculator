@@ -24,3 +24,6 @@ web/vite.config.d.ts
 
 # ---- WorkBuddy 内部（非项目源码）----
 .workbuddy/
+
+# 私人账单结果
+/outputs/20261215/

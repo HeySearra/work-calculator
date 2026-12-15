@@ -9,6 +9,7 @@ import { Pension } from './views/Pension'
 import { Fire } from './views/Fire'
 import { Invest } from './views/Invest'
 import { Settings } from './views/Settings'
+import { Bills } from './views/Bills'
 
 const VIEWS = [
   { key: 'today', label: '打工人仪表盘', short: '首页', icon: '🏠', el: Today },
@@ -17,6 +18,7 @@ const VIEWS = [
   { key: 'pension', label: '养老账户', short: '养老', icon: '🏦', el: Pension },
   { key: 'fire', label: 'FIRE', short: 'FIRE', icon: '🔥', el: Fire },
   { key: 'invest', label: '投资', short: '投资', icon: '📈', el: Invest },
+  { key: 'bills', label: '账单分类', short: '账单', icon: '🧾', el: Bills },
   { key: 'settings', label: '设置', short: '设置', icon: '⚙️', el: Settings },
 ] as const
 

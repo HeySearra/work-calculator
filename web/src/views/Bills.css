@@ -1,0 +1,17 @@
+.bills { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) }
+.bills .sub { line-height:1.65; overflow-wrap:anywhere }
+.bill-files,.bill-summary { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)) }
+.bill-files { margin:20px 0 }
+.bill-files label { border:1px dashed var(--border); padding:16px; border-radius:12px; font-size:14px; min-width:0 }
+.bill-files input { display:block; margin-top:14px; width:100% }
+.bills button:disabled { opacity:.5; cursor:default }
+.bill-controls { display:flex; gap:8px; flex-wrap:wrap }
+.bill-controls input,.bills select { padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text) }
+.bill-controls input { flex:1; min-width:185px }
+.bill-scroll { overflow:auto; max-height:60vh }
+.bills table { border-collapse:collapse; width:100%; font-size:13px; text-align:left }
+.bills th { position:sticky; top:0; background:var(--surface-2) }
+.bills td,.bills th { padding:12px 8px; border-bottom:1px solid var(--border); white-space:nowrap }
+.bills td:nth-child(2) { min-width:155px; max-width:320px; white-space:normal; overflow-wrap:anywhere }
+.bills td button { margin-left:8px; padding:5px 9px }
+.bills [role=alert] { color:var(--up) }
