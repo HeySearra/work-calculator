@@ -19,7 +19,7 @@ export function history(data:Uint8Array){
   }).filter(h=>Number.isFinite(h.stamp)&&h.cat)
 }
 type History=ReturnType<typeof history>
-export function classify(data:Uint8Array,platform:'支付宝'|'微信',hist:History){
+export function classify(data:Uint8Array,platform:'支付宝'|'微信',hist:History=[]){
   const ali=platform==='支付宝'
   const source=ali?csv(data):workbook(data)
   const header=source.rows.findIndex(({cells:c})=>c[0]==='交易时间'&&c[1]===(ali?'交易分类':'交易类型')&&c[2]==='交易对方'&&c[ali?6:5]?.startsWith('金额'))

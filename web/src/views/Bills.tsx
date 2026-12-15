@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {categories, classify, history, type Bill} from '../bills/classify'
 import './Bills.css'
 
-const inputs = ['iCost 历史账单','支付宝明细','微信支付流水']
+const inputs = ['iCost 历史账单（可选）','支付宝明细','微信支付流水']
 const read = async (file:File)=>new Uint8Array(await file.arrayBuffer())
 
 export function Bills(){
@@ -12,13 +12,15 @@ export function Bills(){
   const [error,setError]=useState('')
   const [filter,setFilter]=useState('待核对')
   const [query,setQuery]=useState('')
+  const [mode,setMode]=useState<'icost'|'rules'>('icost')
   async function run(){
-    if(!files[0]) return
+    if(!files[1]&&!files[2]) return
     setBusy(true)
     setError('')
     try {
-      const hist=history(await read(files[0]))
-      if(!hist.length) throw Error('iCost 中没有可用记录')
+      // iCost 历史账单可选：不传时退化为「仅关键词规则」模式
+      const hist=files[0]?history(await read(files[0])):[]
+      setMode(hist.length?'icost':'rules')
       const results:Bill[]=[]
       if(files[1]) results.push(classify(await read(files[1]),'支付宝',hist))
       if(files[2]) results.push(classify(await read(files[2]),'微信',hist))
@@ -44,7 +46,7 @@ export function Bills(){
   return <div className="bills">
     <section className="card">
       <h3>选择原始账单</h3>
-      <div className="sub">文件只在当前浏览器处理，离开页面后清空。请先选择 iCost，再选择一份或两份支付账单。</div>
+      <div className="sub">文件只在当前浏览器处理，不会上传到服务器，离开页面后清空。iCost 历史账单为可选项：传入时优先用同笔/近期记录，不传时只用关键词规则。</div>
       <div className="bill-files">{inputs.map((label,k)=><label key={label}>
         <strong>{label}</strong> <small>{k===1?'CSV':'XLSX'}</small>
         <input type="file" disabled={busy} accept={k===1?'.csv':'.xlsx'} onChange={e=>{
@@ -53,11 +55,12 @@ export function Bills(){
           setFiles(next);setBills([]);setError('')
         }}/>
       </label>)}</div>
-      <button className="btn primary" disabled={busy||!files[0]||(!files[1]&&!files[2])} onClick={run}>{busy?'正在匹配…':'开始分类'}</button>
-      <p className="sub">优先使用 iCost 同笔分类。推断时，近期同名记录权重更高，每隔 90 天权重减半。只改支付宝「交易分类」和微信「交易类型」，保留原表头和金额。</p>
+      <button className="btn primary" disabled={busy||(!files[1]&&!files[2])} onClick={run}>{busy?'正在匹配…':'开始分类'}</button>
+      <p className="sub">传入 iCost 时优先使用同笔分类，近期同名记录每隔 90 天权重减半；不传 iCost 时仅用关键词规则，建议逐笔核对。只改支付宝「交易分类」和微信「交易类型」，保留原表头和金额。</p>
       {error&&<p role="alert">{error}</p>}
     </section>
     {bills.length>0&&<>
+      {mode==='rules'&&<p className="sub">当前为「仅关键词」模式：未使用 iCost 历史账单，分类依据只有关键词规则与餐饮美食兜底，请重点核对「待核对」列后再下载。</p>}
       <div className="bill-summary">{bills.map(b=><section className="card" key={b.platform}>
         <h3>{b.platform} · {b.items.length} 笔</h3>
         <div className="big">{b.items.filter(i=>i.cat&&i.cat!==i.old).length} 笔改写</div>

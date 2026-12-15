@@ -21,8 +21,19 @@ LOCK="$PROJ/.git/archive.lockdir"
 LOG="$PROJ/.git/archive.log"
 
 # 防止并发运行（mkdir 锁，macOS 无 flock）
+# 过期锁（>10 分钟）通常是上次进程被中断残留，自动清理后继续；近期锁则视为并发、直接退出
 if ! mkdir "$LOCK" 2>/dev/null; then
-  exit 0
+  if [ -d "$LOCK" ]; then
+    AGE=$(( $(date +%s) - $(stat -f %m "$LOCK" 2>/dev/null || echo 0) ))
+    if [ "$AGE" -gt 600 ]; then
+      rmdir "$LOCK" 2>/dev/null || exit 0
+      mkdir "$LOCK" 2>/dev/null || exit 0
+    else
+      exit 0
+    fi
+  else
+    exit 0
+  fi
 fi
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 
