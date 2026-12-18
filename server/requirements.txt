@@ -1,0 +1,9 @@
+# 线上 /opt/workcalc/venv 需要的基础依赖（部署时已安装）
+fastapi
+uvicorn
+python-multipart   # /api/bills/analyze 的 multipart 上传必需，缺失会导致服务启动失败
+SQLAlchemy
+python-jose
+bcrypt
+
+# 账单分类小模型为纯 Python 推理（server/bills.py），不需要 numpy / scikit-learn / torch。

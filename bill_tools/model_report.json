@@ -1,0 +1,28 @@
+{
+  "train": 1806,
+  "holdout": 733,
+  "classes": 93,
+  "features": 2458,
+  "topGrams": 320,
+  "temperature": 3.0,
+  "iCostTop1": 0.3192,
+  "iCostTop3": 0.4516,
+  "gold": {
+    "rules": {
+      "hit": 29,
+      "of": 52,
+      "accuracy": 0.931
+    },
+    "model": {
+      "hit": 49,
+      "of": 52,
+      "accuracy": 0.5102
+    },
+    "fusion": {
+      "hit": 50,
+      "of": 52,
+      "accuracy": 0.72
+    }
+  },
+  "sizeKB": 499.3
+}

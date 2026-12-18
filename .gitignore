@@ -25,5 +25,6 @@ web/vite.config.d.ts
 # ---- WorkBuddy 内部（非项目源码）----
 .workbuddy/
 
-# 私人账单结果
+# 私人账单结果 / 训练素材（含全部消费明细，绝不入库）
 /outputs/20261215/
+/.sheet-materials/

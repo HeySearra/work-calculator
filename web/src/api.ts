@@ -88,4 +88,11 @@ export const api = {
     const r = await req(`/api/pension-bases`)
     return r.json()
   },
+  async analyzeBills(file: File, platform: '支付宝'|'微信'): Promise<any> {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('platform', platform)
+    const r = await req('/api/bills/analyze', { method: 'POST', body: fd })
+    return r.json()
+  },
 }

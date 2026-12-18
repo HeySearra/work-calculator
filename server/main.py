@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from server.db import init_db
-from server.routers import auth, holidays, invest, io, punch, state, benchmarks, pension_bases
+from server.routers import auth, holidays, invest, io, punch, state, benchmarks, pension_bases, bills
 
 app = FastAPI(title="打工人仪表盘 API")
 
@@ -30,6 +30,7 @@ app.include_router(io.router)
 app.include_router(holidays.router)
 app.include_router(benchmarks.router)
 app.include_router(pension_bases.router)
+app.include_router(bills.router)
 
 
 @app.get("/health")

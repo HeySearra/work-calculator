@@ -1,8 +1,9 @@
 import {useState} from 'react'
-import {categories, classify, history, type Bill} from '../bills/classify'
+import {categories, fromServer, type Bill} from '../bills/classify'
+import {api} from '../api'
 import './Bills.css'
 
-const inputs = ['iCost 历史账单（可选）','支付宝明细','微信支付流水']
+const inputs = ['支付宝明细','微信支付流水']
 const read = async (file:File)=>new Uint8Array(await file.arrayBuffer())
 
 export function Bills(){
@@ -12,18 +13,19 @@ export function Bills(){
   const [error,setError]=useState('')
   const [filter,setFilter]=useState('待核对')
   const [query,setQuery]=useState('')
-  const [mode,setMode]=useState<'icost'|'rules'>('icost')
   async function run(){
-    if(!files[1]&&!files[2]) return
+    if(!files[0]&&!files[1]) return
     setBusy(true)
     setError('')
     try {
-      // iCost 历史账单可选：不传时退化为「仅关键词规则」模式
-      const hist=files[0]?history(await read(files[0])):[]
-      setMode(hist.length?'icost':'rules')
       const results:Bill[]=[]
-      if(files[1]) results.push(classify(await read(files[1]),'支付宝',hist))
-      if(files[2]) results.push(classify(await read(files[2]),'微信',hist))
+      for(const [k,platform] of [[0,'支付宝'],[1,'微信']] as const){
+        const f=files[k]
+        if(!f) continue
+        const data=await read(f)
+        const res=await api.analyzeBills(f,platform)
+        results.push(fromServer(data,platform,res))
+      }
       setBills(results)
       setQuery('')
       setFilter(results.some(b=>b.items.some(i=>i.review))?'待核对':'全部')
@@ -35,7 +37,7 @@ export function Bills(){
       const url=URL.createObjectURL(new Blob([new Uint8Array(b.save())]))
       const link=document.createElement('a')
       link.href=url
-      link.download=files[b.platform==='微信'?2:1]!.name.replace(/(\.[^.]+)$/,'_已分类$1')
+      link.download=files[b.platform==='微信'?1:0]!.name.replace(/(\.[^.]+)$/,'_已分类$1')
       link.click()
       setTimeout(()=>URL.revokeObjectURL(url),30000)
     }catch(e){setError(String(e))}
@@ -46,21 +48,20 @@ export function Bills(){
   return <div className="bills">
     <section className="card">
       <h3>选择原始账单</h3>
-      <div className="sub">文件只在当前浏览器处理，不会上传到服务器，离开页面后清空。iCost 历史账单为可选项：传入时优先用同笔/近期记录，不传时只用关键词规则。</div>
+      <div className="sub">账单上传到服务器由小模型分类，处理完立即删除临时文件（另有 10 分钟兜底清理），不落库、不记录明细。无需再上传 iCost 历史账单。</div>
       <div className="bill-files">{inputs.map((label,k)=><label key={label}>
-        <strong>{label}</strong> <small>{k===1?'CSV':'XLSX'}</small>
-        <input type="file" disabled={busy} accept={k===1?'.csv':'.xlsx'} onChange={e=>{
+        <strong>{label}</strong> <small>{k===0?'CSV':'XLSX'}</small>
+        <input type="file" disabled={busy} accept={k===0?'.csv':'.xlsx'} onChange={e=>{
           const next=files.slice()
           next[k]=e.target.files?.[0]
           setFiles(next);setBills([]);setError('')
         }}/>
       </label>)}</div>
-      <button className="btn primary" disabled={busy||(!files[1]&&!files[2])} onClick={run}>{busy?'正在匹配…':'开始分类'}</button>
-      <p className="sub">传入 iCost 时优先使用同笔分类，近期同名记录每隔 90 天权重减半；不传 iCost 时仅用关键词规则，建议逐笔核对。只改支付宝「交易分类」和微信「交易类型」，保留原表头和金额。</p>
+      <button className="btn primary" disabled={busy||(!files[0]&&!files[1])} onClick={run}>{busy?'正在分类…':'开始分类'}</button>
+      <p className="sub">高置信规则自动写入；规则没命中时小模型给出 top-3 候选供你在下拉中选择，不自动猜分类。只改支付宝「交易分类」和微信「交易类型」，保留原表头和金额。</p>
       {error&&<p role="alert">{error}</p>}
     </section>
     {bills.length>0&&<>
-      {mode==='rules'&&<p className="sub">当前为「仅关键词」模式：未使用 iCost 历史账单，分类依据只有关键词规则与餐饮美食兜底，请重点核对「待核对」列后再下载。</p>}
       <div className="bill-summary">{bills.map(b=><section className="card" key={b.platform}>
         <h3>{b.platform} · {b.items.length} 笔</h3>
         <div className="big">{b.items.filter(i=>i.cat&&i.cat!==i.old).length} 笔改写</div>
@@ -82,6 +83,8 @@ export function Bills(){
             i.cat=e.target.value;i.review=false;i.reason='手动选择';setBills([...bills])
           }}><option value="">保留原值</option>
           {i.cat&&!categories.includes(i.cat)&&<option>{i.cat}</option>}
+          {i.candidates?.filter(c=>c.cat!==i.cat&&categories.includes(c.cat)).slice(0,3).map(c=>
+            <option key={'m'+c.cat} value={c.cat}>{c.cat}（模型 {Math.round(c.p*100)}%）</option>)}
           {categories.map(c=><option key={c}>{c}</option>)}</select></td>
           <td>{i.reason}{i.review&&<button className="btn" onClick={()=>{i.review=false;setBills([...bills])}}>确认</button>}</td>
         </tr>)}</tbody></table></div>
